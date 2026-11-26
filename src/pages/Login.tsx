@@ -25,6 +25,7 @@ export default function Login() {
       // axiosの場合、ヘッダーは res.headers["key"] で取得します。
       // Rails側で小文字で返ってくることがあるため、確実な方法をとります。
       const headers = res.headers;
+      console.log("ログインAPIの画像URL:", res.data?.data?.image);
 
       if (headers["access-token"]) {
         localStorage.setItem("access-token", headers["access-token"]);

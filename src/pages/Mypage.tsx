@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
+import API_BASE_URL from "../config/api";
 
 type ProfileFormValues = {
   name: string;
@@ -26,16 +27,13 @@ export default function Mypage() {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const res = await fetch(
-          "http://localhost:3000/api/v1/auth/validate_token",
-          {
-            headers: {
-              "access-token": localStorage.getItem("access-token") || "",
-              client: localStorage.getItem("client") || "",
-              uid: localStorage.getItem("uid") || "",
-            },
+        const res = await fetch(`${API_BASE_URL}/api/v1/auth/validate_token`, {
+          headers: {
+            "access-token": localStorage.getItem("access-token") || "",
+            client: localStorage.getItem("client") || "",
+            uid: localStorage.getItem("uid") || "",
           },
-        );
+        });
 
         if (!res.ok) {
           throw new Error("ユーザー情報の取得に失敗しました");
@@ -84,7 +82,7 @@ export default function Mypage() {
     }
 
     try {
-      const res = await fetch("http://localhost:3000/api/v1/auth", {
+      const res = await fetch(`${API_BASE_URL}/api/v1/auth`, {
         method: "PUT", // devise-token-auth の場合は PUT または PATCH
         headers: {
           "access-token": localStorage.getItem("access-token") || "",
