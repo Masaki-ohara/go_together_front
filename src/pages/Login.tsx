@@ -22,8 +22,6 @@ export default function Login() {
         },
       );
 
-      // axiosの場合、ヘッダーは res.headers["key"] で取得します。
-      // Rails側で小文字で返ってくることがあるため、確実な方法をとります。
       const headers = res.headers;
       console.log("ログインAPIの画像URL:", res.data?.data?.image);
 
@@ -47,8 +45,9 @@ export default function Login() {
 
         toast.success("ログインしました 🎉");
 
-        // 👇【変更】navigate("/") からこれに書き換える！
-        window.location.href = "/";
+        setTimeout(() => {
+          window.location.href = "/";
+        }, 1000);
       } else {
         console.error("認証ヘッダーがレスポンスに含まれていません", headers);
         toast.error("ログインは成功しましたが、認証情報を取得できませんでした");
@@ -61,7 +60,11 @@ export default function Login() {
         JSON.stringify(error.response?.data, null, 2),
       );
 
-      toast.error("ログインに失敗しました");
+      if (error.response?.status === 401) {
+        toast.error("メールアドレスかパスワードが違います");
+      } else {
+        toast.error("ログインに失敗しました");
+      }
     }
   };
 
@@ -73,7 +76,7 @@ export default function Login() {
         </h1>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label htmlFor="email">Email:</label>
+            <label htmlFor="email">メールアドレス</label>
             <input
               type="email"
               {...register("email")}
@@ -81,26 +84,32 @@ export default function Login() {
             />
           </div>
           <div>
-            <label htmlFor="password">Password:</label>
+            <label htmlFor="password">パスワード</label>
             <input
               type="password"
               {...register("password")}
               className="w-full px-3 py-2 mt-3 border rounded focus:ring-2 focus:ring-sky-500"
             />
           </div>
+
           <button
             type="submit"
             className="
+            w-full
+            h-12
+            mt-6
+            rounded-lg
             bg-sky-500
             text-white
-            py-3
-            mt-5          rounded
+            font-semibold
+            text-base
+            shadow-sm
+            transition-colors
             hover:bg-sky-600
-            disabled:bg-sky-300
-            disabled:cursor-not-allowed
-          "
+            disabled:bg-sky-300disabled:cursor-not-allowed
+           "
           >
-            Login
+            ログイン
           </button>
         </form>
       </div>
