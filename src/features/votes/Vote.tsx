@@ -25,10 +25,16 @@ export default function Vote() {
   const todayStr = new Date().toLocaleDateString("sv-SE");
   const navigate = useNavigate();
 
-  const isExpired = group?.deadline ? todayStr > group.deadline : false;
+  const isExpired = group?.deadline
+    ? new Date() >= new Date(group.deadline)
+    : false;
 
   // 🎯 RailsのAPIを叩いて投票する関数
   const handleVote = async (planId: number) => {
+    if (!group?.deadline || new Date() >= new Date(group.deadline)) {
+      alert("投票期限が過ぎています。");
+      return;
+    }
     // 💡 2. 押した瞬間に、画面の数値を即座に「+1」する（これで変わります！）
     setPlans((prevPlans) =>
       prevPlans.map((plan) =>
@@ -169,7 +175,14 @@ export default function Vote() {
       {/* ⏰ 投票締め切り日の表示 */}
       {group?.deadline && (
         <p className="text-sm text-red-500 mb-4">
-          投票締め切り: {group.deadline.substring(0, 10)}{" "}
+          投票締め切り:{" "}
+          {new Date(group.deadline).toLocaleString("ja-JP", {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+          })}
           {isExpired && "（締め切られました）"}
         </p>
       )}
