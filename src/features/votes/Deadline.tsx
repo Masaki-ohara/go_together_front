@@ -128,6 +128,7 @@ export default function Deadline() {
         value={deadline}
         onChange={(e) => setDeadline(e.target.value)}
         min={today}
+        step={60}
         className="w-64 border border-gray-300 rounded px-3 py-2 mb-4 cursor-pointer"
       />
       <button
