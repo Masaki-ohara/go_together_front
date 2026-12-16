@@ -6,31 +6,71 @@ export default function Deadline() {
   const { groupId } = useParams<{ groupId: string }>(); // 💡 URLから :groupId を取得
   const navigate = useNavigate();
   const [deadline, setDeadline] = useState("");
+  const [isOwner, setIsOwner] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const clickBack = () => navigate(`/groups/${groupId}/plans`);
 
   useEffect(() => {
     if (!groupId) return;
 
-    fetch(`${API_BASE_URL}/api/v1/groups/${groupId}`, {
-      headers: {
-        "access-token": localStorage.getItem("access-token") || "",
-        client: localStorage.getItem("client") || "",
-        uid: localStorage.getItem("uid") || "",
-      },
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.deadline) {
-          // "2026-07-27T00:00:00.000Z" のような形式から "YYYY-MM-DD" だけを抽出する
-          setDeadline(data.deadline.substring(0, 10));
+    const fetchGroup = async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/v1/groups/${groupId}`, {
+          headers: {
+            "access-token": localStorage.getItem("access-token") || "",
+            client: localStorage.getItem("client") || "",
+            uid: localStorage.getItem("uid") || "",
+          },
+        });
+
+        if (!res.ok) {
+          alert("グループ情報を取得できませんでした。");
+          navigate(`/groups/${groupId}/plans`);
+          return;
         }
-      })
-      .catch((err) => console.error("グループ情報の取得に失敗しました", err));
-  }, [groupId]);
+
+        const data = await res.json();
+
+        // 作成者判定
+        const owner = Boolean(data.is_owner);
+        setIsOwner(owner);
+
+        if (!owner) {
+          alert("投票期限を設定できるのはグループ作成者のみです。");
+          navigate(`/groups/${groupId}/plans`);
+          return;
+        }
+
+        // 期限が設定済みなら入力欄に表示
+        if (data.deadline) {
+          const date = new Date(data.deadline);
+
+          const year = date.getFullYear();
+          const month = String(date.getMonth() + 1).padStart(2, "0");
+          const day = String(date.getDate()).padStart(2, "0");
+          const hours = String(date.getHours()).padStart(2, "0");
+          const minutes = String(date.getMinutes()).padStart(2, "0");
+
+          setDeadline(`${year}-${month}-${day}T${hours}:${minutes}`);
+        }
+      } catch (err) {
+        console.error("グループ情報の取得に失敗しました", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchGroup();
+  }, [groupId, navigate]);
 
   // 決定ボタンを押したときの処理（ここから関数がスタート）
   const handleSetDeadline = async () => {
+    if (deadline && new Date(deadline) < new Date()) {
+      alert("過去の日時は設定できません。");
+      return;
+    }
+
     if (!deadline) {
       alert("期限を選択してください。");
       return;
@@ -48,7 +88,7 @@ export default function Deadline() {
         },
         body: JSON.stringify({
           group: {
-            deadline: deadline, // 👈 選択した日付を送信
+            deadline: new Date(deadline).toISOString(), // 👈 選択した日付を送信
           },
         }),
       });
@@ -68,7 +108,14 @@ export default function Deadline() {
     }
   };
   // 日本時間の今日の日付（YYYY-MM-DD）を取得
-  const today = new Date().toLocaleDateString("sv-SE");
+  const today = new Date()
+    .toLocaleString("sv-SE")
+    .replace(" ", "T")
+    .slice(0, 16);
+
+  if (loading || !isOwner) {
+    return <div className="p-6 text-gray-500">読み込み中...</div>;
+  }
 
   return (
     <div className="flex flex-col items-center justify-center h-screen">
@@ -77,7 +124,7 @@ export default function Deadline() {
         期限日
       </label>
       <input
-        type="date"
+        type="datetime-local"
         value={deadline}
         onChange={(e) => setDeadline(e.target.value)}
         min={today}

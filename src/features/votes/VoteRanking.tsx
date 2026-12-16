@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, Link, useLocation } from "react-router-dom";
+import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
 import confetti from "canvas-confetti";
 import API_BASE_URL from "../../config/api";
 
@@ -15,18 +15,18 @@ export default function VoteRanking() {
   const [plans, setPlans] = useState<PlanVote[]>([]);
   const [groupName, setGroupName] = useState("");
   const [loading, setLoading] = useState(true);
-  const todayStr = new Date().toLocaleDateString("sv-SE");
   const [groupDeadline, setGroupDeadline] = useState<string>("");
   const location = useLocation();
   const winningPlanFromState = (location.state as { winningPlan?: PlanVote })
     ?.winningPlan;
+  const navigate = useNavigate();
 
   // 💡 APIからの作成者判定フラグを保持するState
   const [isOwner, setIsOwner] = useState(false);
 
   // 💡 締め切り判定
   const isBeforeDeadline = groupDeadline
-    ? groupDeadline.substring(0, 10) > todayStr
+    ? new Date() < new Date(groupDeadline)
     : false;
 
   // テスト用
@@ -50,6 +50,13 @@ export default function VoteRanking() {
 
         if (response.ok) {
           const data = await response.json();
+          if (!data.deadline) {
+            alert(
+              "投票締め切り日が設定されていません。先に締め切りを設定してください。",
+            );
+            navigate(`/groups/${groupId}/deadline`);
+            return;
+          }
           setGroupName(data.name || "");
           setGroupDeadline(data.deadline || "");
 

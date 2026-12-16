@@ -15,6 +15,7 @@ export default function PlanList() {
   const [groupDeadline, setGroupDeadline] = useState<string>("");
   const [round, setRound] = useState<number>(1);
   const navigate = useNavigate();
+  const [isOwner, setIsOwner] = useState(false);
 
   // 1. プラン一覧取得関数
   const fetchPlans = async () => {
@@ -47,6 +48,9 @@ export default function PlanList() {
       saveAuthHeaders(res);
 
       const data = await res.json();
+
+      const owner = Boolean(data.is_owner);
+      setIsOwner(owner);
 
       if (data && typeof data === "object") {
         setGroupDeadline(data.deadline || "");
@@ -122,7 +126,13 @@ export default function PlanList() {
           </p>
           <div className="mb-4 font-bold text-gray-800">
             {groupDeadline
-              ? groupDeadline.substring(0, 10)
+              ? new Date(groupDeadline).toLocaleString("ja-JP", {
+                  year: "numeric",
+                  month: "2-digit",
+                  day: "2-digit",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })
               : "設定されていません。"}
           </div>
         </div>
@@ -177,13 +187,15 @@ export default function PlanList() {
           </button>
         </div>
 
-        <div className="flex flex-col gap-2 mt-4">
-          <Link
-            to={`/groups/${groupId}/deadline`}
-            className="bg-green-500 text-white px-4 py-2 rounded text-sm font-medium hover:bg-green-600 transition-colors shadow text-center"
-          >
-            ⏰ グループの締め切り設定ページへ
-          </Link>
+        <div className="mt-6 flex flex-col gap-2">
+          {isOwner && (
+            <Link
+              to={`/groups/${groupId}/deadline`}
+              className="bg-green-500 text-white px-4 py-2 rounded text-sm font-medium hover:bg-green-600 transition-colors shadow text-center"
+            >
+              ⏰ グループの締め切り設定ページへ
+            </Link>
+          )}
 
           <Link
             to={`/groups/${groupId}/vote`}
