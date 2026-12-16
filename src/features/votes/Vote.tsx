@@ -22,7 +22,6 @@ export default function Vote() {
   const [group, setGroup] = useState<GroupData | null>(null);
   const [loading, setLoading] = useState(true);
   const [success, setSuccess] = useState(false);
-  const todayStr = new Date().toLocaleDateString("sv-SE");
   const navigate = useNavigate();
 
   const isExpired = group?.deadline
